@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Radar de obra pública</title>
+<meta name="claude:search" content="Tablero interactivo en español sobre 18.916 contratos de obra pública de Colombia. Se elige sector, presupuesto, modalidad y entidad para estimar el riesgo de prórroga y de adición, y se comparan sectores, causas y entidades. Tiene conos de obra naranja sobre una franja de asfalto. También: calculadora de riesgo, dashboard SECOP.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;800;900&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#15191c);--ink:light-dark(#22282c,#eef1f2);--soft:light-dark(#566067,#a9b3b8);--line:light-dark(#dfe3e5,#333b40);--panel:light-dark(#f3f4f4,#1f2529);--or:light-dark(#d94f04,#ee6a1f);--az:light-dark(#0a6f9e,#2c9acb);--gr:light-dark(#9aa3a8,#69747a);--track:light-dark(#eceeef,#2a3136)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:16px}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Overpass,"Segoe UI",Arial,sans-serif;overflow-x:clip}
+h1,h2,h3,p,dl,dd,figure{margin:0}
+h1{font-weight:900;font-size:clamp(34px,5.4vw,58px);line-height:1.04;letter-spacing:-.02em;text-wrap:balance;max-width:17em}
+h2{font-weight:900;font-size:clamp(26px,3.4vw,38px);line-height:1.1;letter-spacing:-.015em;text-wrap:balance;max-width:26em}
+h3{font-weight:800;font-size:19px;line-height:1.25}
+a{color:inherit;text-underline-offset:3px}
+.w{max-width:1200px;margin:0 auto;padding-inline:max(20px,4vw)}
+section{padding-block:clamp(44px,6vw,80px)}
+section.alt{background:var(--panel)}
+.lead{color:var(--soft);max-width:64ch;margin-top:12px}
+.small{font-size:14.5px;color:var(--soft)}
+header .w{padding-top:clamp(28px,4vw,48px);padding-bottom:28px}
+header .lead{font-size:19px;color:var(--ink)}
+nav{display:flex;gap:22px;overflow-x:auto;margin-bottom:clamp(24px,4vw,44px);font-weight:600;font-size:15px}
+nav a{flex:none;text-decoration:none;padding:8px 0;border-bottom:3px solid transparent}nav a:first-child{font-weight:900;border-color:var(--or)}nav a:hover{border-color:var(--ink)}
+.road{background:#2a3035;color:#fff;padding-block:26px 24px}
+.cones{display:grid;grid-template-columns:repeat(20,1fr);gap:10px 6px;max-width:1120px}
+.cones svg{width:100%;display:block}
+.road .key{display:flex;flex-wrap:wrap;gap:6px 28px;margin-top:20px;padding-top:16px;border-top:4px dashed #ffffff8c;font-size:16px}
+.road b{font-weight:800}
+.facts{display:grid;grid-template-columns:repeat(3,1fr);gap:28px;padding-block:32px 8px}
+.facts dt{font-weight:900;font-size:clamp(34px,5vw,54px);line-height:1;letter-spacing:-.02em}
+.facts dd{margin-top:8px;color:var(--soft);font-size:16px;line-height:1.4}
+.calc{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(24px,4vw,56px);margin-top:32px}
+label{display:block;font-weight:800;margin:0 0 6px}
+.f{margin-bottom:22px}
+select,input[type=search]{width:100%;height:50px;font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:2px solid var(--gr);border-radius:6px;padding:0 12px}
+input[type=range]{width:100%;height:44px;accent-color:var(--or);margin:0}
+:focus-visible{outline:3px solid var(--az);outline-offset:2px}
+output{font-weight:900;font-size:22px;display:block}
+.res{display:grid;grid-template-columns:1fr 1fr;gap:20px 32px}
+.big{margin:10px 0 8px;font-weight:900;font-size:clamp(54px,8vw,92px);line-height:.95;letter-spacing:-.04em;font-variant-numeric:tabular-nums}
+.or{color:var(--or)}.az{color:var(--az)}
+.bar{height:12px;background:var(--track);border-radius:3px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--or);border-radius:0 3px 3px 0;transition:width .25s}
+.bar.a i{background:var(--az)}.bar.g i{background:var(--gr)}
+.why{margin-top:28px;border-top:2px solid var(--ink);padding-top:16px}
+.step{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,2fr) 6.2em;gap:14px;align-items:center;padding:7px 0;font-size:16px}
+.step span:last-child{text-align:right;font-weight:800;font-variant-numeric:tabular-nums}
+.div{position:relative;height:14px;background:linear-gradient(var(--gr),var(--gr)) center/2px 100% no-repeat}
+.div i{position:absolute;top:0;height:100%;border-radius:2px}
+.note{margin-top:16px;padding:14px 16px;background:var(--track);border-radius:6px;font-size:15.5px}
+.seg{display:flex;flex-wrap:wrap;gap:8px;margin:26px 0 20px}
+button{font:inherit;color:inherit;cursor:pointer}
+.seg button{min-height:44px;padding:0 16px;border:2px solid var(--gr);border-radius:6px;background:none;font-weight:600;font-size:15.5px}
+.seg button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.two{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:clamp(28px,4vw,56px);align-items:start}
+.even{grid-template-columns:repeat(2,minmax(0,1fr));margin-top:28px}.gap{margin-top:14px}#cau .mini,#tam .mini{font-size:16px;padding:7px 0;grid-template-columns:minmax(0,14em) minmax(0,1fr) 3em}#tam .mini{grid-template-columns:minmax(0,9.5em) minmax(0,1fr) 3em}#tam .bar+.bar{margin-top:3px}#tam b{display:block;line-height:1.15;font-size:15px}
+.row{display:grid;grid-template-columns:minmax(0,15em) minmax(0,1fr) 3.4em;gap:14px;align-items:center;width:100%;min-height:40px;padding:4px 8px;border:0;background:none;text-align:left;font-size:16px;line-height:1.25;border-radius:6px}
+.row:hover{background:var(--track)}.row[aria-pressed=true]{background:var(--track);font-weight:800}
+.row b{text-align:right;font-variant-numeric:tabular-nums}
+.det{border-top:4px solid var(--or);padding-top:18px;position:sticky;top:16px}
+.det h3{font-size:24px;font-weight:900}
+.nums{display:grid;grid-template-columns:1fr 1fr;gap:16px 20px;margin:18px 0 22px}
+.nums strong{display:block;font-weight:900;font-size:30px;line-height:1.1}
+.nums span{font-size:14.5px;color:var(--soft);line-height:1.35;display:block}
+.mini{display:grid;grid-template-columns:minmax(0,11.5em) minmax(0,1fr) 3em;gap:10px;align-items:center;font-size:15px;padding:4px 0;line-height:1.25}
+.mini b{text-align:right}
+.det h4{margin:18px 0 6px;font-size:16px;font-weight:800}
+.hist{display:grid;grid-template-columns:repeat(16,1fr);gap:3px;align-items:end;height:260px;margin-top:28px;border-bottom:2px solid var(--ink)}
+.hist i{display:block;background:var(--gr);border-radius:3px 3px 0 0;position:relative}
+.hist i.on{background:var(--az)}
+.ax{display:grid;grid-template-columns:repeat(4,1fr);font-size:14px;color:var(--soft);padding-top:6px}
+.tools{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1.3fr) minmax(0,1.3fr);gap:16px;margin:28px 0 12px}
+table{width:100%;border-collapse:collapse;font-size:16px}
+th{text-align:left;font-weight:800;font-size:14.5px;border-bottom:2px solid var(--ink);padding:10px 12px 10px 0;vertical-align:bottom;line-height:1.25}
+td{border-bottom:1px solid var(--line);padding:11px 12px 11px 0;font-variant-numeric:tabular-nums;line-height:1.3}
+td:first-child{font-weight:600}.n{text-align:right}
+.tag{display:inline-block;padding:4px 10px;border-radius:4px;font-size:14.5px;font-weight:600;white-space:nowrap;border:2px solid var(--gr)}
+.tag.m{border-color:var(--or)}.tag.l{border-color:var(--az)}.tag.x{border-style:dashed}
+.more{margin-top:20px;min-height:48px;padding:0 22px;border:0;border-radius:6px;background:var(--ink);color:var(--bg);font-weight:800}
+.lim{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:28px clamp(28px,5vw,64px);margin-top:28px}
+.lim p{margin-top:6px;color:var(--soft);max-width:56ch}
+footer{background:#2a3035;color:#fff;padding-block:36px 44px;font-size:16px}
+footer .l{display:flex;flex-wrap:wrap;gap:10px 26px;margin-top:14px;font-weight:600}
+@media(max-width:860px){.calc,.two{grid-template-columns:minmax(0,1fr)}#cau .mini{grid-template-columns:minmax(0,11em) minmax(0,1fr) 3em}.det{position:static}.tools{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.cones{grid-template-columns:repeat(10,1fr);gap:8px}.facts{grid-template-columns:minmax(0,1fr);gap:18px}.facts div{display:grid;grid-template-columns:4.2em 1fr;align-items:center;gap:12px}.facts dt{font-size:36px}.facts dd{margin:0}.lim{grid-template-columns:minmax(0,1fr)}.row{grid-template-columns:minmax(0,9.2em) minmax(0,1fr) 2.8em;gap:8px;padding-inline:4px;font-size:15px}.step{grid-template-columns:minmax(0,1fr) 6.2em}.step .div{grid-column:1/-1;grid-row:2}.res{gap:16px}.hist{height:200px}
+table,tbody{display:block}thead{display:none}tr{display:grid;grid-template-columns:1fr 1fr;gap:4px 16px;padding:14px 0;border-bottom:1px solid var(--line)}td{border:0;padding:0;text-align:left!important}td:first-child,td:last-child{grid-column:1/-1}td:last-child{margin-top:6px}td[data-l]::before{content:attr(data-l);display:block;font-size:13.5px;color:var(--soft)}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<header><div class="w">
+<nav aria-label="Secciones"><a href="#inicio">Radar de obra pública</a><a href="#calculadora">Calculadora</a><a href="#sectores">Sectores</a><a href="#causas">Causas</a><a href="#adiciones">Adiciones</a><a href="#entidades">Entidades</a><a href="#metodo">Método</a></nav>
+<h1 id="inicio">6 de cada 10 obras públicas terminan con más plazo del pactado</h1>
+<p class="lead">Este radar usa datos abiertos de SECOP II, el sistema de contratación pública de Colombia, para mostrar qué obras se alargan, cuáles piden más plata y dónde conviene revisar primero.</p>
+</div></header>
+<div class="road"><div class="w"><div class="cones" id="cones" role="img" aria-label="De cada 100 obras, 61 se prorrogaron y 39 no"></div>
+<div class="key"><span><b style="color:#ff8a45">61 conos naranja:</b> obras que se prorrogaron</span><span><b>39 conos grises:</b> obras sin prórroga registrada</span></div></div></div>
+<div class="w"><dl class="facts"><div><dt class="or" id="k1"></dt><dd>de las obras se prorroga. Cada prórroga típica agrega <span id="k1b"></span> días.</dd></div><div><dt class="az" id="k2"></dt><dd>pide más plata, como mínimo. El aumento típico es de <span id="k2b"></span>.</dd></div><div><dt id="k3"></dt><dd>sigue abierta en SECOP más de 6 meses después de su fecha final.</dd></div></dl>
+<p class="small">Contratos de obra firmados entre 2021 y 2023. Datos del 28 de diciembre de 2026.</p></div>
+
+<section id="calculadora"><div class="w">
+<h2>¿Qué tan probable es que tu contrato se alargue?</h2>
+<p class="lead">Elige cómo es el contrato el día de la firma. El modelo compara con obras parecidas y te muestra qué sube y qué baja el riesgo.</p>
+<div class="calc"><div>
+<div class="f"><label for="c-sector">Sector de la obra</label><select id="c-sector"></select></div>
+<div class="f"><label for="c-valor">Presupuesto</label><output id="c-valor-t" for="c-valor"></output><input type="range" id="c-valor" min="7.3" max="10.5" step="0.02" value="9"></div>
+<div class="f"><label for="c-mod">Modalidad de contratación</label><select id="c-mod"></select></div>
+<div class="f"><label for="c-ent">Entidad que contrata</label><select id="c-ent"></select></div>
+</div><div aria-live="polite">
+<div class="res"><div><h3>Riesgo de prórroga</h3><div class="big or" id="r-p"></div><p id="r-pt"></p></div><div><h3>Riesgo de adición</h3><div class="big az" id="r-a"></div><p id="r-at"></p></div></div>
+<div class="why"><h3>Qué mueve el riesgo de prórroga</h3><div id="pasos"></div></div>
+<p class="note" id="r-n"></p>
+</div></div></div></section>
+
+<section id="sectores" class="alt"><div class="w">
+<h2>Vías rurales y puentes son los que más se prorrogan</h2>
+<p class="lead">Toca un sector para ver cuánto se alarga, cuánto crece y por qué. Usa "mismo tamaño" para comparar solo contratos de 150 a 1.500 millones.</p>
+<div class="seg" id="metricas" role="group" aria-label="Qué comparar"></div>
+<div class="two"><div id="lista"></div><div class="det" id="detalle" aria-live="polite"></div></div>
+</div></section>
+
+<section id="causas"><div class="w">
+<h2>¿Por qué se prorrogan?</h2>
+<div class="two even">
+<div><h3>Lo que escribieron las entidades</h3><div id="cau" class="gap"></div>
+<p class="small gap">Naranja: puede apuntar a mala planeación. Un contrato puede tener varias causas. Salen de los <span id="cau-n"></span> contratos que sí escribieron una causa clara, así que son una pista y no el retrato de todos.</p></div>
+<div><h3>El tamaño de la obra pesa más que el sector</h3><div id="tam" class="gap"></div>
+<p class="small gap">Presupuesto del proceso en millones de pesos. Naranja: prórroga. Azul: adición.</p></div>
+</div></div></section>
+
+<section id="adiciones" class="alt"><div class="w">
+<h2><span id="tope"></span> de las adiciones llega casi al tope legal del 50 %</h2>
+<p class="lead">La Ley 80 no deja adicionar más de la mitad del valor inicial, contado en salarios mínimos. Muchos contratos se detienen justo ahí. Para quien garantiza la obra es una alerta: casi no queda margen para resolver otro problema con más dinero.</p>
+<p class="lead">Los sectores que más se adicionan son <b id="ad-s"></b>.</p>
+<figure><div class="hist" id="hist" role="img" aria-label="Contratos según cuánto creció su valor. El grupo más grande creció entre 45 y 50 por ciento."></div>
+<div class="ax"><span>Creció 0 %</span><span>20 %</span><span>40 %</span><span>60 % o más</span></div></figure>
+<p class="small" style="margin-top:14px">Cada barra agrupa 5 puntos de aumento y la azul va del 45 % al 50 %. Pasar del 50 % no prueba una falta: el tope se mide en salarios mínimos, hay excepciones y también errores de digitación.</p>
+</div></section>
+
+<section id="entidades"><div class="w">
+<h2>¿Qué entidades se prorrogan más de lo esperado?</h2>
+<p class="lead">Una entidad que hace puentes grandes siempre tendrá más prórrogas que una que pinta salones. Por eso cada una se compara con lo esperado para el sector, el tamaño y la modalidad de sus obras.</p>
+<p class="note"><b>Esto no dice a quién afianzar.</b> En una garantía de cumplimiento el riesgo es el contratista, y la entidad es la protegida. La señal sirve para saber dónde pedir más información.</p>
+<div class="tools"><div><label for="e-q">Buscar entidad</label><input type="search" id="e-q" placeholder="Por ejemplo, Pasto"></div><div><label for="e-s">Señal</label><select id="e-s"><option value="">Todas</option><option>Más de lo esperado</option><option>Dentro de lo esperado</option><option>Menos de lo esperado</option><option>Registro incompleto</option></select></div><div><label for="e-o">Ordenar por</label><select id="e-o"><option value="n">Número de contratos</option><option value="dif">Más por encima de lo esperado</option><option value="a">Más adiciones</option><option value="sc">Más contratos sin cerrar</option></select></div></div>
+<p class="small" id="e-c" aria-live="polite"></p>
+<table><thead><tr><th>Entidad</th><th class="n">Contratos</th><th class="n">Se prorrogó</th><th class="n">Lo esperado</th><th class="n">Con adición</th><th class="n">Sin cerrar</th><th>Señal</th></tr></thead><tbody id="tabla"></tbody></table>
+<button class="more" id="e-m" type="button">Ver más entidades</button>
+</div></section>
+
+<section id="metodo" class="alt"><div class="w">
+<h2>Cómo leerlo sin equivocarse</h2>
+<div class="lim">
+<div><h3>El modelo acierta, pero no adivina</h3><p>Aprendió con contratos de 2021 y 2022 y se examinó con 2023. Entre el 20 % que marcó con más riesgo, <span id="m1"></span> sí se prorrogó, frente a <span id="m2"></span> al azar. Las estimaciones de esta página usan los tres años.</p></div>
+<div><h3>Prórroga no es incumplimiento</h3><p>Una obra puede alargarse con toda la razón. Aquí no se mide si alguien falló, ni se evalúa a ningún contratista.</p></div>
+<div><h3>Cero prórrogas puede ser falta de datos</h3><p>Si una entidad tiene 30 % o más de sus contratos sin cerrar, aparece como "Registro incompleto". Un número bajo ahí no significa bajo riesgo.</p></div>
+<div><h3>Una suspensión no es una prórroga</h3><p>Si la obra se pausa seis meses, la fecha final se corre, pero el plazo sigue siendo el mismo. Esos casos no se cuentan como prórroga.</p></div>
+<div><h3>Las causas salen de pocos textos</h3><p>Solo el 14 % de los contratos prorrogados o suspendidos tiene una causa escrita que se pudo identificar. Los demás suelen decir "ver documento anexo".</p></div>
+<div><h3>El sector sale de palabras clave</h3><p>Se clasifica leyendo el objeto del contrato. En una revisión de 60 contratos, cerca de 9 de cada 10 quedaron bien.</p></div>
+</div></div></section>
+
+<footer><div class="w"><p>Fuente: Colombia Compra Eficiente, SECOP II, en <a href="https://www.datos.gov.co">datos.gov.co</a>. Análisis hecho con Python, SQL y scikit-learn.</p>
+<div class="l"><a href="https://github.com/mafelml9/prorrogas-obra-secop">Código y cuadernos en GitHub</a><a href="https://github.com/mafelml9">Más proyectos</a></div></div></footer>
+<script>
+{
+const D=/*DATOS*/;
+const $=i=>document.getElementById(i),pc=x=>x==null?'sin dato':Math.round(x*100)+'\u202f%',esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),mil=n=>n.toLocaleString('es-CO');
+const sig=z=>1/(1+Math.exp(-z)),P=D.modelos.prorroga,A=D.modelos.adicion,T=D.total;
+const cono=c=>`<svg viewBox="0 0 40 40" aria-hidden="true"><path fill="${c[0]}" d="M17 3h6l9 29H8z"/><path fill="${c[1]}" d="M14.6 11h10.8l2 6.500H12.600zM10.900 22.500h18.200l1.500 5H9.400z"/><path fill="${c[2]}" d="M3 32h34v5H3z"/></svg>`;
+$('cones').innerHTML=Array.from({length:100},(_,i)=>cono(i<Math.round(T.prorroga*100)?['#ff7220','#fff','#d94f04']:['#626d74','#808b92','#525c62'])).join('');
+$('k1').textContent=pc(T.prorroga);$('k1b').textContent=T.dias;$('k2').textContent=pc(T.adicion);$('k2b').textContent=T.aumento+' %';$('k3').textContent=pc(T.sin_cerrar);
+$('m1').textContent='el '+pc(D.examen.prorroga['En el 20 % de mayor riesgo']);$('m2').textContent=pc(D.examen.prorroga['Al azar']);$('tope').textContent='El '+pc(D.adiciones.cerca_del_tope);
+const orden=Object.keys(D.sectores).sort((a,b)=>a.localeCompare(b,'es')),op=(v,t=v)=>`<option value="${esc(v)}">${esc(t)}</option>`;
+$('c-sector').innerHTML=orden.map(s=>op(s)).join('');$('c-sector').value='Acueducto y alcantarillado';
+$('c-mod').innerHTML=Object.keys(P.modalidad).map(s=>op(s)).join('');$('c-mod').value='Licitación pública';
+const ents=D.entidades.slice().sort((a,b)=>a.nombre.localeCompare(b.nombre,'es'));
+$('c-ent').innerHTML=op('','Otra entidad o no sé')+ents.map(e=>op(e.id,e.nombre)).join('');
+const Q=[5e7,1.5e8,5e8,1.5e9,5e9].map(Math.log10),cortes=[5e7,1.5e8,5e8,1.5e9],tam=['Hasta 50 millones','50 a 150','150 a 500','500 a 1.500','Más de 1.500'];
+const plata=v=>'$'+mil(v>=1e9?Math.round(v/1e7)*10:Math.round(v/1e6))+' millones';
+const fTam=(M,l)=>[l-8.5,...Q.map(q=>Math.max(l-q,0))].reduce((s,x,i)=>s+x*M.tamano[i],0);
+const partes=(M,s,l,m,e)=>({sector:M.sector[s]-M.medias.sector,tamano:fTam(M,l)-M.medias.tamano,modalidad:M.modalidad[m]-M.medias.modalidad,entidad:M.entidad[e]||0});
+const z0=M=>M.base+M.medias.sector+M.medias.tamano+M.medias.modalidad;
+const nivel=(p,b)=>p>=b+.12?'Más alto que el promedio':p<=b-.12?'Más bajo que el promedio':'Cerca del promedio';
+function calc(){
+ const s=$('c-sector').value,l=+$('c-valor').value,m=$('c-mod').value,e=$('c-ent').value,v=10**l;
+ $('c-valor-t').textContent=plata(v);
+ const est=M=>{const x=partes(M,s,l,m,e);let z=z0(M);const pasos=[];let a=sig(z);for(const k of['sector','tamano','modalidad','entidad']){z+=x[k];const b=sig(z);pasos.push([k,b-a]);a=b}return{p:a,pasos}};
+ const p=est(P),a=est(A);
+ $('r-p').textContent=pc(p.p);$('r-a').textContent=pc(a.p);$('r-pt').textContent=nivel(p.p,T.prorroga);$('r-at').textContent=nivel(a.p,T.adicion);
+ const nom={sector:'El sector',tamano:'El presupuesto',modalidad:'La modalidad',entidad:'La entidad'};
+ $('pasos').innerHTML=p.pasos.map(([k,d])=>{const q=Math.round(d*100),w=Math.min(Math.abs(d)*160,50),sin=k==='entidad'&&!(e in P.entidad);return`<div class="step"><span>${nom[k]}</span><span class="div"><i style="${d>=0?'left:50%':`right:50%`};width:${w}%;background:var(${d>=0?'--or':'--az'})"></i></span><span>${sin?'no cuenta':q===0?'casi nada':(q>0?'+':'−')+Math.abs(q)+(Math.abs(q)===1?' punto':' puntos')}</span></div>`}).join('');
+ const i=cortes.filter(c=>v>c).length,g=D.sectores[s].por_tamano[i],E=D.entidades.find(x=>x.id===e);
+ let t=g.n>=30?`En los datos hay ${mil(g.n)} contratos de este sector con presupuesto de ${tam[i].toLowerCase()}${i?' millones':''}. Se prorrogó el ${pc(g.p)} y tuvo adición el ${pc(g.a)}.`:'Hay menos de 30 contratos de este sector y tamaño, así que toma la estimación con cautela.';
+ if(E&&E.senal==='Registro incompleto')t+=` Ojo: ${E.nombre} tiene el ${pc(E.sc)} de sus contratos sin cerrar en SECOP, así que su historia está incompleta.`;
+ $('r-n').textContent=t;
+}
+for(const i of['c-sector','c-valor','c-mod','c-ent'])$(i).addEventListener('input',calc);
+const MET=[['prorroga','Prórroga','or'],['mismo_tamano','Prórroga, mismo tamaño','or'],['adicion','Adición','a'],['dias','Días por prórroga','or'],['sin_cerrar','Sin cerrar','g']];
+let met='prorroga',sec='Vías rurales y placa huella';
+function lista(){
+ $('metricas').innerHTML=MET.map(([k,t])=>`<button type="button" data-k="${k}" aria-pressed="${k===met}">${t}</button>`).join('');
+ const c=MET.find(x=>x[0]===met)[2],f=orden.filter(s=>D.sectores[s][met]!=null).sort((a,b)=>D.sectores[b][met]-D.sectores[a][met]),mx=met==='dias'?100:1;
+ $('lista').innerHTML=f.map(s=>{const v=D.sectores[s][met];return`<button type="button" class="row" data-s="${esc(s)}" aria-pressed="${s===sec}"><span>${esc(s)}${D.sectores[s].n<100?'<br><span class="small">pocos contratos</span>':''}</span><span class="bar ${c}"><i style="width:${v/mx*100}%"></i></span><b>${met==='dias'?v:pc(v)}</b></button>`}).join('');
+}
+function detalle(){
+ const d=D.sectores[sec],mi=(t,v,c)=>`<div class="mini"><span>${esc(t)}</span><span class="bar ${c}"><i style="width:${v*100}%"></i></span><b>${pc(v)}</b></div>`;
+ const cs=D.causas.map((c,i)=>[c,d.causas[i]]).sort((a,b)=>b[1]-a[1]).slice(0,4);
+ $('detalle').innerHTML=`<h3>${esc(sec)}</h3><p class="small">${mil(d.n)} contratos</p><div class="nums"><div><strong class="or">${pc(d.prorroga)}</strong><span>se prorroga</span></div><div><strong>${d.dias} días</strong><span>agrega cada prórroga típica</span></div><div><strong class="az">${pc(d.adicion)}</strong><span>tiene adición, como mínimo</span></div><div><strong>+${d.aumento} %</strong><span>crece el valor cuando se adiciona</span></div></div><h4>Prórroga según el presupuesto, en millones</h4>${d.por_tamano.map((g,i)=>g.n>=20?mi(tam[i],g.p,''):`<div class="mini"><span>${tam[i]}</span><span class="small">pocos contratos</span></div>`).join('')}<h4>Causas que escribieron las entidades</h4>${d.n_causa>=30?cs.map(c=>mi(c[0],c[1],'g')).join('')+`<p class="small" style="margin-top:8px">De ${d.n_causa} contratos con causa identificada. Puede haber varias por contrato.</p>`:'<p class="small">Menos de 30 contratos escribieron una causa clara: no alcanza para comparar.</p>'}`;
+}
+$('metricas').addEventListener('click',e=>{const b=e.target.closest('button');if(b){met=b.dataset.k;lista();$('metricas').querySelector(`[data-k=${met}]`).focus()}});
+$('lista').addEventListener('click',e=>{const b=e.target.closest('button');if(b){sec=b.dataset.s;$('lista').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));detalle();if(innerWidth<=860)$('detalle').scrollIntoView({block:'start'})}});
+const PL=[0,3,4];$('cau-n').textContent=mil(T.n_causa);
+$('cau').innerHTML=D.causas.map((c,i)=>[c,T.causas[i],PL.includes(i)?'':'g']).sort((a,b)=>b[1]-a[1]).map(([c,v,k])=>`<div class="mini"><span>${esc(c)}</span><span class="bar ${k}"><i style="width:${v*100}%"></i></span><b>${pc(v)}</b></div>`).join('');
+$('tam').innerHTML=T.por_tamano.map((g,i)=>`<div class="mini"><span>${tam[i]}</span><span><span class="bar" style="display:block"><i style="width:${g.p*100}%"></i></span><span class="bar a" style="display:block"><i style="width:${g.a*100}%"></i></span></span><span><b>${pc(g.p)}</b><b>${pc(g.a)}</b></span></div>`).join('');
+$('ad-s').textContent=orden.filter(s=>D.sectores[s].n>=100).sort((a,b)=>D.sectores[b].adicion-D.sectores[a].adicion).slice(0,3).map((s,i)=>(i===2?'y ':'')+s.toLowerCase()+' ('+pc(D.sectores[s].adicion)+')').join(', ').replace(', y',' y');
+const H=D.adiciones.barras,hm=Math.max(...H);$('hist').innerHTML=H.map((n,i)=>`<i class="${i===9?'on':''}" style="height:${n/hm*100}%" title="${i*5} a ${i*5+5} %: ${mil(n)} contratos"></i>`).join('');
+let ver=12;const CL={'Más de lo esperado':'m','Menos de lo esperado':'l','Registro incompleto':'x'},pl=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+function tabla(){
+ const q=pl($('e-q').value.trim()),s=$('e-s').value,o=$('e-o').value;
+ const f=D.entidades.filter(e=>(!q||pl(e.nombre).includes(q))&&(!s||e.senal===s)&&(o!=='dif'||e.senal!=='Registro incompleto')).sort((a,b)=>(b[o]??-1)-(a[o]??-1));
+ $('e-c').textContent=f.length?`${f.length} ${f.length===1?'entidad':'entidades'} con 30 contratos o más`:'Ninguna entidad coincide. Solo aparecen las que tienen 30 contratos o más.';
+ $('tabla').innerHTML=f.slice(0,ver).map(e=>`<tr><td>${esc(e.nombre)}</td><td class="n" data-l="Contratos">${mil(e.n)}</td><td class="n" data-l="Se prorrogó">${pc(e.p)}</td><td class="n" data-l="Lo esperado">${pc(e.esp)}</td><td class="n" data-l="Con adición">${pc(e.a)}</td><td class="n" data-l="Sin cerrar">${pc(e.sc)}</td><td><span class="tag ${CL[e.senal]||''}">${e.senal}</span></td></tr>`).join('');
+ $('e-m').hidden=f.length<=ver;
+}
+for(const i of['e-q','e-s','e-o'])$(i).addEventListener('input',()=>{ver=12;tabla()});$('e-m').addEventListener('click',()=>{ver+=24;tabla()});
+calc();lista();detalle();tabla();
+}
+</script>
+</body></html>
